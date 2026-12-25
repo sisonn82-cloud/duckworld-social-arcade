@@ -10,12 +10,26 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BaixarRouteImport } from './routes/baixar'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedSiteRouteRouteImport } from './routes/_authenticated/_site/route'
+import { Route as AuthenticatedBemVindoRouteImport } from './routes/_authenticated/bem-vindo'
+import { Route as AuthenticatedSuspensoRouteImport } from './routes/_authenticated/suspenso'
+import { Route as AuthenticatedSiteAvatarRouteImport } from './routes/_authenticated/_site/avatar'
+import { Route as AuthenticatedSiteJogosRouteImport } from './routes/_authenticated/_site/jogos'
+import { Route as AuthenticatedSiteLojaRouteImport } from './routes/_authenticated/_site/loja'
+import { Route as AuthenticatedSiteModeracaoRouteImport } from './routes/_authenticated/_site/moderacao'
+import { Route as AuthenticatedJogarGameIdRouteImport } from './routes/_authenticated/jogar.$gameId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -23,39 +37,149 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BaixarRoute = BaixarRouteImport.update({
+  id: '/baixar',
+  path: '/baixar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedSiteRouteRoute = AuthenticatedSiteRouteRouteImport.update({
+  id: '/_site',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBemVindoRoute = AuthenticatedBemVindoRouteImport.update({
+  id: '/bem-vindo',
+  path: '/bem-vindo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSuspensoRoute = AuthenticatedSuspensoRouteImport.update({
+  id: '/suspenso',
+  path: '/suspenso',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSiteAvatarRoute = AuthenticatedSiteAvatarRouteImport.update({
+  id: '/avatar',
+  path: '/avatar',
+  getParentRoute: () => AuthenticatedSiteRouteRoute,
+} as any)
+const AuthenticatedSiteJogosRoute = AuthenticatedSiteJogosRouteImport.update({
+  id: '/jogos',
+  path: '/jogos',
+  getParentRoute: () => AuthenticatedSiteRouteRoute,
+} as any)
+const AuthenticatedSiteLojaRoute = AuthenticatedSiteLojaRouteImport.update({
+  id: '/loja',
+  path: '/loja',
+  getParentRoute: () => AuthenticatedSiteRouteRoute,
+} as any)
+const AuthenticatedSiteModeracaoRoute =
+  AuthenticatedSiteModeracaoRouteImport.update({
+    id: '/moderacao',
+    path: '/moderacao',
+    getParentRoute: () => AuthenticatedSiteRouteRoute,
+  } as any)
+const AuthenticatedJogarGameIdRoute =
+  AuthenticatedJogarGameIdRouteImport.update({
+    id: '/jogar/$gameId',
+    path: '/jogar/$gameId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/baixar': typeof BaixarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/bem-vindo': typeof AuthenticatedBemVindoRoute
+  '/suspenso': typeof AuthenticatedSuspensoRoute
+  '/avatar': typeof AuthenticatedSiteAvatarRoute
+  '/jogos': typeof AuthenticatedSiteJogosRoute
+  '/loja': typeof AuthenticatedSiteLojaRoute
+  '/moderacao': typeof AuthenticatedSiteModeracaoRoute
+  '/jogar/$gameId': typeof AuthenticatedJogarGameIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/baixar': typeof BaixarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/bem-vindo': typeof AuthenticatedBemVindoRoute
+  '/suspenso': typeof AuthenticatedSuspensoRoute
+  '/avatar': typeof AuthenticatedSiteAvatarRoute
+  '/jogos': typeof AuthenticatedSiteJogosRoute
+  '/loja': typeof AuthenticatedSiteLojaRoute
+  '/moderacao': typeof AuthenticatedSiteModeracaoRoute
+  '/jogar/$gameId': typeof AuthenticatedJogarGameIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/baixar': typeof BaixarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/_site': typeof AuthenticatedSiteRouteRouteWithChildren
+  '/_authenticated/bem-vindo': typeof AuthenticatedBemVindoRoute
+  '/_authenticated/suspenso': typeof AuthenticatedSuspensoRoute
+  '/_authenticated/_site/avatar': typeof AuthenticatedSiteAvatarRoute
+  '/_authenticated/_site/jogos': typeof AuthenticatedSiteJogosRoute
+  '/_authenticated/_site/loja': typeof AuthenticatedSiteLojaRoute
+  '/_authenticated/_site/moderacao': typeof AuthenticatedSiteModeracaoRoute
+  '/_authenticated/jogar/$gameId': typeof AuthenticatedJogarGameIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/reset-password'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/baixar'
+    | '/reset-password'
+    | '/bem-vindo'
+    | '/suspenso'
+    | '/avatar'
+    | '/jogos'
+    | '/loja'
+    | '/moderacao'
+    | '/jogar/$gameId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/reset-password'
-  id: '__root__' | '/' | '/auth' | '/reset-password'
+  to:
+    | '/'
+    | '/auth'
+    | '/baixar'
+    | '/reset-password'
+    | '/bem-vindo'
+    | '/suspenso'
+    | '/avatar'
+    | '/jogos'
+    | '/loja'
+    | '/moderacao'
+    | '/jogar/$gameId'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/baixar'
+    | '/reset-password'
+    | '/_authenticated/_site'
+    | '/_authenticated/bem-vindo'
+    | '/_authenticated/suspenso'
+    | '/_authenticated/_site/avatar'
+    | '/_authenticated/_site/jogos'
+    | '/_authenticated/_site/loja'
+    | '/_authenticated/_site/moderacao'
+    | '/_authenticated/jogar/$gameId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  BaixarRoute: typeof BaixarRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
@@ -68,11 +192,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/baixar': {
+      id: '/baixar'
+      path: '/baixar'
+      fullPath: '/baixar'
+      preLoaderRoute: typeof BaixarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -82,12 +220,107 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/_site': {
+      id: '/_authenticated/_site'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedSiteRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bem-vindo': {
+      id: '/_authenticated/bem-vindo'
+      path: '/bem-vindo'
+      fullPath: '/bem-vindo'
+      preLoaderRoute: typeof AuthenticatedBemVindoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/suspenso': {
+      id: '/_authenticated/suspenso'
+      path: '/suspenso'
+      fullPath: '/suspenso'
+      preLoaderRoute: typeof AuthenticatedSuspensoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/_site/avatar': {
+      id: '/_authenticated/_site/avatar'
+      path: '/avatar'
+      fullPath: '/avatar'
+      preLoaderRoute: typeof AuthenticatedSiteAvatarRouteImport
+      parentRoute: typeof AuthenticatedSiteRouteRoute
+    }
+    '/_authenticated/_site/jogos': {
+      id: '/_authenticated/_site/jogos'
+      path: '/jogos'
+      fullPath: '/jogos'
+      preLoaderRoute: typeof AuthenticatedSiteJogosRouteImport
+      parentRoute: typeof AuthenticatedSiteRouteRoute
+    }
+    '/_authenticated/_site/loja': {
+      id: '/_authenticated/_site/loja'
+      path: '/loja'
+      fullPath: '/loja'
+      preLoaderRoute: typeof AuthenticatedSiteLojaRouteImport
+      parentRoute: typeof AuthenticatedSiteRouteRoute
+    }
+    '/_authenticated/_site/moderacao': {
+      id: '/_authenticated/_site/moderacao'
+      path: '/moderacao'
+      fullPath: '/moderacao'
+      preLoaderRoute: typeof AuthenticatedSiteModeracaoRouteImport
+      parentRoute: typeof AuthenticatedSiteRouteRoute
+    }
+    '/_authenticated/jogar/$gameId': {
+      id: '/_authenticated/jogar/$gameId'
+      path: '/jogar/$gameId'
+      fullPath: '/jogar/$gameId'
+      preLoaderRoute: typeof AuthenticatedJogarGameIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedSiteRouteRouteChildren {
+  AuthenticatedSiteAvatarRoute: typeof AuthenticatedSiteAvatarRoute
+  AuthenticatedSiteJogosRoute: typeof AuthenticatedSiteJogosRoute
+  AuthenticatedSiteLojaRoute: typeof AuthenticatedSiteLojaRoute
+  AuthenticatedSiteModeracaoRoute: typeof AuthenticatedSiteModeracaoRoute
+}
+
+const AuthenticatedSiteRouteRouteChildren: AuthenticatedSiteRouteRouteChildren =
+  {
+    AuthenticatedSiteAvatarRoute: AuthenticatedSiteAvatarRoute,
+    AuthenticatedSiteJogosRoute: AuthenticatedSiteJogosRoute,
+    AuthenticatedSiteLojaRoute: AuthenticatedSiteLojaRoute,
+    AuthenticatedSiteModeracaoRoute: AuthenticatedSiteModeracaoRoute,
+  }
+
+const AuthenticatedSiteRouteRouteWithChildren =
+  AuthenticatedSiteRouteRoute._addFileChildren(
+    AuthenticatedSiteRouteRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedSiteRouteRoute: typeof AuthenticatedSiteRouteRouteWithChildren
+  AuthenticatedBemVindoRoute: typeof AuthenticatedBemVindoRoute
+  AuthenticatedSuspensoRoute: typeof AuthenticatedSuspensoRoute
+  AuthenticatedJogarGameIdRoute: typeof AuthenticatedJogarGameIdRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedSiteRouteRoute: AuthenticatedSiteRouteRouteWithChildren,
+  AuthenticatedBemVindoRoute: AuthenticatedBemVindoRoute,
+  AuthenticatedSuspensoRoute: AuthenticatedSuspensoRoute,
+  AuthenticatedJogarGameIdRoute: AuthenticatedJogarGameIdRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  BaixarRoute: BaixarRoute,
   ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport

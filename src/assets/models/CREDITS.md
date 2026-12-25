@@ -1,0 +1,2 @@
+- duck-figure.glb — "Lego figure" by Dirk.z, https://sketchfab.com/3d-models/lego-figure-1d7e68b133c64d08811af3c8bb1193a1 — CC BY 4.0 (supplied by the project owner; attribution shown in the site footer)
+- duck-sky.hdr — "Kloofendal 48d Partly Cloudy (Pure Sky)", https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky — CC0

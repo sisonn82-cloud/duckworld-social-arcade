@@ -45,3 +45,12 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Game
+
+The game is built on three.js with the `3d-game` skill. Before any change to the game, its
+rendering or its performance, small fixes included, read that skill when it is in your skill
+list. Why: flicker, freezes and lag in a three.js scene have causes that the obvious fix misses.
+
+- Game rules live in `src/game/sim` as plain TypeScript with tests; scenes only draw them. Why: rules stay testable without a GPU.
+- Money, inventory, avatar saves and chat filtering go through database functions and triggers, never direct table writes. Why: the browser cannot be trusted.
