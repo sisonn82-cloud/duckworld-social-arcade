@@ -1,3 +1,5 @@
+import duckPlayer from "@/assets/downloads/DuckPlayer-Windows.zip.asset.json";
+
 /**
  * Duckdol packs offered in the shop. Buying is switched on once real payments are
  * connected; until then the shop shows the packs without a working checkout.
@@ -13,5 +15,7 @@ export const DUCKDOL_PACKS: readonly DuckdolPack[] = [
 
 export const PAYMENTS_READY = false;
 
-/** Download address of the Duck Player for Windows; null until it has been built. */
-export const CLIENT_DOWNLOAD_URL: string | null = null;
+/** Download address of the Duck Player for Windows (a zip holding "Duck Player.exe"). */
+export const CLIENT_DOWNLOAD_URL: string | null = duckPlayer.url;
+export const CLIENT_DOWNLOAD_NAME = "DuckPlayer-Windows.zip";
+export const CLIENT_DOWNLOAD_SIZE_MB = Math.round(duckPlayer.size / 1_000_000);

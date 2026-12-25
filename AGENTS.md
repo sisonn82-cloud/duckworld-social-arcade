@@ -54,3 +54,4 @@ list. Why: flicker, freezes and lag in a three.js scene have causes that the obv
 
 - Game rules live in `src/game/sim` as plain TypeScript with tests; scenes only draw them. Why: rules stay testable without a GPU.
 - Money, inventory, avatar saves and chat filtering go through database functions and triggers, never direct table writes. Why: the browser cannot be trusted.
+- The Duck Player (`electron/`) is an Electron shell that loads the published site and adds the `DuckClient` user-agent marker; it bundles no app code or secrets. Why: sign-in and server code only work on the published site, and the client updates with it. Rebuild and re-upload the zip asset only when `electron/` changes.

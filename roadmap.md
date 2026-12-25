@@ -6,4 +6,4 @@
 - [ ] Vários jogos multiplayer para escolher (praça, parkour, pega-pega) com chat
 - [ ] Moderação (filtro de palavras, denúncias, silenciar/banir, painel)
 - [ ] Compra de duckdol com dinheiro real — aguarda confirmação do provedor de pagamento
-- [ ] Cliente .exe — aguarda o site ser publicado (o cliente abre o endereço publicado)
+- [x] Cliente .exe (Duck Player, abre o site publicado; ainda não testado em um Windows de verdade)
