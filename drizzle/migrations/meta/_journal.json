@@ -8,6 +8,13 @@
       "when": 1798238868012,
       "tag": "0000_duck_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798239931197,
+      "tag": "0001_profiles_owner_or_staff_read",
+      "breakpoints": true
     }
   ]
 }
