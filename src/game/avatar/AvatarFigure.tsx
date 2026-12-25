@@ -1,6 +1,6 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 
 import figureModel from "@/assets/models/duck-figure.glb.asset.json";
@@ -15,7 +15,7 @@ export type Motion = { moving: number; air: boolean };
 type Props = {
   avatar: AvatarConfig;
   catalog: Catalog;
-  motion?: Motion;
+  motion?: RefObject<Motion>;
 };
 
 function Part({ geometry, color }: { geometry: THREE.BufferGeometry; color: string }) {
@@ -26,7 +26,7 @@ function Part({ geometry, color }: { geometry: THREE.BufferGeometry; color: stri
   );
 }
 
-export function AvatarFigure({ avatar, catalog, motion }: Props) {
+export function AvatarFigure({ avatar, catalog, motion: motionRef }: Props) {
   const { scene } = useGLTF(figureModel.url);
   const parts = useMemo(() => getFigureParts(scene), [scene]);
   const legL = useRef<THREE.Group>(null);
@@ -36,6 +36,7 @@ export function AvatarFigure({ avatar, catalog, motion }: Props) {
   const phase = useRef(0);
 
   useFrame((_, rawDelta) => {
+    const motion = motionRef?.current;
     if (!motion) return;
     const delta = Math.min(rawDelta, 0.05);
     phase.current += delta * 11 * motion.moving;

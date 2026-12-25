@@ -35,11 +35,12 @@ export function GameScreen({ game, identity, catalog, privateRoom }: Props) {
   const timerRef = useRef<HTMLSpanElement>(null);
   const firstSync = useRef(true);
   const level = useMemo(() => buildLevel(game.kind), [game.kind]);
-  const net = useMemo(() => createNetStore(), []);
-  const input = useMemo<GameInput>(
-    () => ({ keys: new Set<string>(), cam: { yaw: 0, pitch: 0.32, dist: 9 }, restart: false }),
-    [],
-  );
+  const netRef = useRef(createNetStore());
+  const inputRef = useRef<GameInput>({
+    keys: new Set<string>(),
+    cam: { yaw: 0, pitch: 0.32, dist: 9 },
+    restart: false,
+  });
   const [roomIndex, setRoomIndex] = useState(1);
   const [roster, setRoster] = useState<RosterEntry[]>([]);
   const [lines, setLines] = useState<ChatLine[]>([]);
@@ -60,7 +61,7 @@ export function GameScreen({ game, identity, catalog, privateRoom }: Props) {
     addLine({ id: crypto.randomUUID(), from: null, name: "", text });
   }
   function adoptTagger(id: string | null, at: number) {
-    if (at > net.tagger.at) net.tagger = { id, at };
+    if (at > netRef.current.tagger.at) netRef.current.tagger = { id, at };
   }
 
   const channelRef = useGameChannel(room, me, {
@@ -71,13 +72,13 @@ export function GameScreen({ game, identity, catalog, privateRoom }: Props) {
         return;
       }
       firstSync.current = false;
-      net.roster = new Map(others.map((entry) => [entry.id, entry]));
-      for (const id of net.states.keys()) if (!net.roster.has(id)) net.states.delete(id);
+      netRef.current.roster = new Map(others.map((entry) => [entry.id, entry]));
+      for (const id of netRef.current.states.keys()) if (!netRef.current.roster.has(id)) netRef.current.states.delete(id);
       setRoster(list);
     },
     onState: (state) => {
-      if (!net.roster.has(state.id)) return;
-      net.states.set(state.id, state);
+      if (!netRef.current.roster.has(state.id)) return;
+      netRef.current.states.set(state.id, state);
       if (state.it) adoptTagger(state.it, state.itAt);
     },
     onChat: addLine,
@@ -86,9 +87,9 @@ export function GameScreen({ game, identity, catalog, privateRoom }: Props) {
 
   useEffect(() => {
     firstSync.current = true;
-    net.states.clear();
-    net.roster.clear();
-  }, [room, net]);
+    netRef.current.states.clear();
+    netRef.current.roster.clear();
+  }, [room]);
 
   // Event handlers only record input; the game loop reads it every frame.
   useEffect(() => {
@@ -99,14 +100,14 @@ export function GameScreen({ game, identity, catalog, privateRoom }: Props) {
         event.preventDefault();
         return;
       }
-      if (event.code === "KeyR") input.restart = true;
+      if (event.code === "KeyR") inputRef.current.restart = true;
       if (MOVE_KEYS.has(event.code)) {
-        input.keys.add(event.code);
+        inputRef.current.keys.add(event.code);
         event.preventDefault();
       }
     };
-    const up = (event: KeyboardEvent) => input.keys.delete(event.code);
-    const blur = () => input.keys.clear();
+    const up = (event: KeyboardEvent) => inputRef.current.keys.delete(event.code);
+    const blur = () => inputRef.current.keys.clear();
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", blur);
@@ -115,7 +116,7 @@ export function GameScreen({ game, identity, catalog, privateRoom }: Props) {
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", blur);
     };
-  }, [input]);
+  }, []);
 
   useEffect(() => {
     const element = wrapper.current;
@@ -129,8 +130,8 @@ export function GameScreen({ game, identity, catalog, privateRoom }: Props) {
     };
     const move = (event: PointerEvent) => {
       if (!dragging) return;
-      input.cam.yaw -= event.movementX * 0.006;
-      input.cam.pitch = Math.min(Math.max(input.cam.pitch + event.movementY * 0.005, -0.1), 1.3);
+      inputRef.current.cam.yaw -= event.movementX * 0.006;
+      inputRef.current.cam.pitch = Math.min(Math.max(inputRef.current.cam.pitch + event.movementY * 0.005, -0.1), 1.3);
     };
     const upHandler = () => {
       dragging = false;
@@ -138,7 +139,7 @@ export function GameScreen({ game, identity, catalog, privateRoom }: Props) {
     const wheel = (event: WheelEvent) => {
       if (!(event.target instanceof HTMLCanvasElement)) return;
       event.preventDefault();
-      input.cam.dist = Math.min(Math.max(input.cam.dist * Math.exp(event.deltaY * 0.001), 4), 18);
+      inputRef.current.cam.dist = Math.min(Math.max(inputRef.current.cam.dist * Math.exp(event.deltaY * 0.001), 4), 18);
     };
     element.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move);
@@ -150,7 +151,7 @@ export function GameScreen({ game, identity, catalog, privateRoom }: Props) {
       window.removeEventListener("pointerup", upHandler);
       element.removeEventListener("wheel", wheel);
     };
-  }, [input]);
+  }, []);
 
   const hooks = useMemo<SceneHooks>(
     () => ({
@@ -219,9 +220,9 @@ export function GameScreen({ game, identity, catalog, privateRoom }: Props) {
         me={me}
         catalog={catalog}
         roster={roster}
-        net={net}
+        netRef={netRef}
         channelRef={channelRef}
-        input={input}
+        inputRef={inputRef}
         timerRef={timerRef}
         hooks={hooks}
       />

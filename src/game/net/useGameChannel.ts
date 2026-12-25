@@ -1,4 +1,4 @@
-import type { RealtimeChannel } from "@supabase/supabase-js";
+import { REALTIME_SUBSCRIBE_STATES, type RealtimeChannel } from "@supabase/supabase-js";
 import { useEffect, useRef } from "react";
 
 import {
@@ -59,7 +59,7 @@ export function useGameChannel(room: string, self: Self, handlers: Handlers) {
       })
       .subscribe((status) => {
         console.log("[net] channel:", status);
-        if (status === "SUBSCRIBED") {
+        if (status === REALTIME_SUBSCRIBE_STATES.SUBSCRIBED) {
           void channel.track({ name: me.current.name, avatar: me.current.avatar });
         }
       });

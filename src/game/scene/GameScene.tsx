@@ -1,7 +1,7 @@
 import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
+import { Suspense, useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 
 import { AvatarFigure, type Motion } from "@/game/avatar/AvatarFigure";
@@ -31,14 +31,15 @@ type Props = {
   me: { id: string; name: string; avatar: AvatarConfig };
   catalog: Catalog;
   roster: RosterEntry[];
-  net: NetStore;
+  netRef: RefObject<NetStore>;
   channelRef: RefObject<RealtimeChannel | null>;
-  input: GameInput;
+  inputRef: RefObject<GameInput>;
   timerRef: RefObject<HTMLSpanElement | null>;
   hooks: SceneHooks;
 };
 
-type Remote = { group: THREE.Group; motion: Motion; marker: THREE.Object3D | null };
+type Remote = { group: THREE.Group; motion: RefObject<Motion>; marker: THREE.Object3D | null };
+type Registry = RefObject<Map<string, Remote>>;
 
 type Sim = {
   body: Body;
@@ -56,6 +57,24 @@ type Sim = {
 };
 
 const SUN_OFFSET = new THREE.Vector3(28, 46, 18);
+function createSim(level: Level, playerId: string): Sim {
+  const spawn = spawnPoint(level, playerId);
+  return {
+    body: { ...spawn, vy: 0, grounded: false },
+    yaw: Math.PI,
+    respawn: spawn,
+    lastCheckpoint: null,
+    startedAt: -1,
+    finished: false,
+    sendAcc: 0,
+    sent: { x: 0, y: 0, z: 0, ry: 0, at: -10 },
+    readyFrames: 0,
+    ready: false,
+    timerAcc: 0,
+    shownTagger: null,
+  };
+}
+
 const camTarget = new THREE.Vector3();
 const camWanted = new THREE.Vector3();
 const remoteTarget = new THREE.Vector3();
@@ -86,18 +105,19 @@ function RemotePlayer({
 }: {
   entry: RosterEntry;
   catalog: Catalog;
-  registry: Map<string, Remote>;
+  registry: Registry;
 }) {
   const group = useRef<THREE.Group>(null);
   const marker = useRef<THREE.Mesh>(null);
-  const motion = useMemo<Motion>(() => ({ moving: 0, air: false }), []);
+  const motion = useRef<Motion>({ moving: 0, air: false });
   useEffect(() => {
+    const map = registry.current;
     if (!group.current) return;
-    registry.set(entry.id, { group: group.current, motion, marker: marker.current });
+    map.set(entry.id, { group: group.current, motion, marker: marker.current });
     return () => {
-      registry.delete(entry.id);
+      map.delete(entry.id);
     };
-  }, [entry.id, registry, motion]);
+  }, [entry.id, registry]);
   return (
     <group ref={group} visible={false}>
       <Suspense fallback={null}>
@@ -110,34 +130,22 @@ function RemotePlayer({
 }
 
 export function GameScene(props: Props) {
-  const { game, level, me, catalog, roster, net, channelRef, input, timerRef, hooks } = props;
+  const { game, level, me, catalog, roster, netRef, channelRef, inputRef, timerRef, hooks } = props;
   const player = useRef<THREE.Group>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
   const myMarker = useRef<THREE.Mesh>(null);
-  const motion = useMemo<Motion>(() => ({ moving: 0, air: false }), []);
-  const registry = useMemo(() => new Map<string, Remote>(), []);
-  const sim = useMemo<Sim>(() => {
-    const spawn = spawnPoint(level, me.id);
-    return {
-      body: { ...spawn, vy: 0, grounded: false },
-      yaw: Math.PI,
-      respawn: spawn,
-      lastCheckpoint: null,
-      startedAt: -1,
-      finished: false,
-      sendAcc: 0,
-      sent: { x: 0, y: 0, z: 0, ry: 0, at: -10 },
-      readyFrames: 0,
-      ready: false,
-      timerAcc: 0,
-      shownTagger: null,
-    };
-  }, [level, me.id]);
+  const motionRef = useRef<Motion>({ moving: 0, air: false });
+  const registry = useRef(new Map<string, Remote>());
+  const simRef = useRef<Sim | null>(null);
   const others = roster.filter((entry) => entry.id !== me.id);
 
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
     const now = state.clock.elapsedTime;
+    const sim = (simRef.current ??= createSim(level, me.id));
+    const net = netRef.current;
+    const input = inputRef.current;
+    const motion = motionRef.current;
     const { body } = sim;
     const { keys, cam } = input;
 
@@ -216,7 +224,7 @@ export function GameScene(props: Props) {
 
     // 5. Other players glide toward their latest packet.
     const t = 1 - Math.exp(-12 * dt);
-    for (const [id, remote] of registry) {
+    for (const [id, remote] of registry.current) {
       const s = net.states.get(id);
       if (!s) continue;
       remote.group.visible = true;
@@ -225,8 +233,8 @@ export function GameScene(props: Props) {
       else remote.group.position.lerp(remoteTarget, t);
       const dy = s.ry - remote.group.rotation.y;
       remote.group.rotation.y += Math.atan2(Math.sin(dy), Math.cos(dy)) * t;
-      remote.motion.moving = s.mv;
-      remote.motion.air = s.air;
+      remote.motion.current.moving = s.mv;
+      remote.motion.current.air = s.air;
       if (remote.marker) remote.marker.visible = net.tagger.id === id;
     }
 
@@ -236,9 +244,10 @@ export function GameScene(props: Props) {
       const tagger = resolveTagger(net.tagger.id, ids);
       if (tagger !== net.tagger.id) net.tagger = { id: tagger, at: net.tagger.at };
       if (tagger === me.id && Date.now() - net.tagger.at > TAG_COOLDOWN * 1000) {
-        const candidates = [...registry].flatMap(([id, remote]) =>
-          remote.group.visible ? [{ id, ...remote.group.position }] : [],
-        );
+        const candidates = [...registry.current].flatMap(([id, remote]) => {
+          const { x, y, z } = remote.group.position;
+          return remote.group.visible ? [{ id, x, y, z }] : [];
+        });
         const target = findTagTarget(body, candidates);
         if (target) {
           const at = Date.now();
@@ -305,7 +314,7 @@ export function GameScene(props: Props) {
       <LevelMeshes level={level} />
       <group ref={player}>
         <Suspense fallback={null}>
-          <AvatarFigure avatar={me.avatar} catalog={catalog} motion={motion} />
+          <AvatarFigure avatar={me.avatar} catalog={catalog} motion={motionRef} />
         </Suspense>
         <NameTag name={me.name} />
         <TagMarker markerRef={myMarker} />
