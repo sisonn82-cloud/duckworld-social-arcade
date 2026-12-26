@@ -45,6 +45,7 @@ export function SiteHeader() {
             <Fingerprint className="mr-1 inline size-4" aria-hidden="true" />
             Meu ID
           </Link>
+          {me?.username ? <Link to="/perfil/$username" params={{ username: me.username }} className={navLink}>Meu perfil</Link> : null}
           <Link to="/baixar" className={navLink}>
             Baixar
           </Link>
@@ -108,6 +109,7 @@ export function SiteHeader() {
         <Link to="/identidade" className={navLink}>
           Meu ID
         </Link>
+        {me?.username ? <Link to="/perfil/$username" params={{ username: me.username }} className={navLink}>Meu perfil</Link> : null}
         <Link to="/baixar" className={navLink}>
           Baixar
         </Link>
