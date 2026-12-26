@@ -1,0 +1,69 @@
+name: Duck build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "electron/**"
+      - "backend/**"
+      - "package.json"
+      - "bun.lock"
+      - ".github/workflows/duck-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web-and-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install web dependencies
+        run: bun install --frozen-lockfile
+      - name: Build Duck website
+        run: bun run build
+      - name: Install backend dependencies
+        run: npm install
+        working-directory: backend
+      - name: Type-check backend
+        run: npm run typecheck
+        working-directory: backend
+      - name: Build backend
+        run: npm run build
+        working-directory: backend
+
+  windows-apps:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install desktop packaging dependencies
+        run: npm install
+        working-directory: electron
+      - name: Build Duck Player installer and ZIP
+        run: npm run build:player
+        working-directory: electron
+      - name: Build Duck Studio installer and ZIP
+        run: npm run build:studio
+        working-directory: electron
+      - name: Upload Windows builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: duck-windows-apps
+          path: |
+            electron/dist-player/*.exe
+            electron/dist-player/*.zip
+            electron/dist-studio/*.exe
+            electron/dist-studio/*.zip
+          if-no-files-found: error
+          retention-days: 14
