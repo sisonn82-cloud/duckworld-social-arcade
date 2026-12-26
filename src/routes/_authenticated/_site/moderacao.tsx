@@ -61,6 +61,11 @@ function ModerationPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
       <h1 className="text-4xl font-extrabold">Moderação</h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Esta área é para denúncias e segurança da comunidade. Configurações de
+        administração e recebimentos são separadas e não ficam disponíveis para
+        moderadores.
+      </p>
       <h2 className="mt-6 text-2xl font-bold">Denúncias abertas ({reports.length})</h2>
       {reports.length === 0 ? <p className="mt-3 text-muted-foreground">Nenhuma denúncia aberta.</p> : null}
       <ul className="mt-3 grid gap-3">
