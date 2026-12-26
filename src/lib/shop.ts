@@ -1,8 +1,11 @@
 import duckPlayer from "@/assets/downloads/DuckPlayer-Windows.zip.asset.json";
 
 /**
- * Duckdol packs offered in the shop. Buying is switched on once real payments are
- * connected; until then the shop shows the packs without a working checkout.
+ * Duckdol packs offered in the shop.
+ *
+ * Real-money checkout stays disabled until the adult owner has configured an
+ * approved provider and the server enforces verified parental authorization.
+ * A client-side flag or a screenshot is never proof of payment or consent.
  */
 export type DuckdolPack = { id: string; duckdol: number; priceLabel: string; highlight: boolean };
 
