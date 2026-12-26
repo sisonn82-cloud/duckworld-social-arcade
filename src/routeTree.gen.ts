@@ -162,6 +162,8 @@ export interface FileRouteTypes {
     | '/jogos'
     | '/loja'
     | '/moderacao'
+    | '/admin'
+    | '/recebimentos'
     | '/jogar/$gameId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -190,6 +192,8 @@ export interface FileRouteTypes {
     | '/_authenticated/_site/jogos'
     | '/_authenticated/_site/loja'
     | '/_authenticated/_site/moderacao'
+    | '/_authenticated/_site/admin'
+    | '/_authenticated/_site/recebimentos'
     | '/_authenticated/jogar/$gameId'
   fileRoutesById: FileRoutesById
 }
@@ -287,6 +291,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSiteModeracaoRouteImport
       parentRoute: typeof AuthenticatedSiteRouteRoute
     }
+    '/_authenticated/_site/admin': {
+      id: '/_authenticated/_site/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedSiteAdminRouteImport
+      parentRoute: typeof AuthenticatedSiteRouteRoute
+    }
+    '/_authenticated/_site/recebimentos': {
+      id: '/_authenticated/_site/recebimentos'
+      path: '/recebimentos'
+      fullPath: '/recebimentos'
+      preLoaderRoute: typeof AuthenticatedSiteRecebimentosRouteImport
+      parentRoute: typeof AuthenticatedSiteRouteRoute
+    }
     '/_authenticated/jogar/$gameId': {
       id: '/_authenticated/jogar/$gameId'
       path: '/jogar/$gameId'
@@ -312,6 +330,8 @@ const AuthenticatedSiteRouteRouteChildren: AuthenticatedSiteRouteRouteChildren =
     AuthenticatedSiteJogosRoute: AuthenticatedSiteJogosRoute,
     AuthenticatedSiteLojaRoute: AuthenticatedSiteLojaRoute,
     AuthenticatedSiteModeracaoRoute: AuthenticatedSiteModeracaoRoute,
+    AuthenticatedSiteAdminRoute: AuthenticatedSiteAdminRoute,
+    AuthenticatedSiteRecebimentosRoute: AuthenticatedSiteRecebimentosRoute,
   }
 
 const AuthenticatedSiteRouteRouteWithChildren =
