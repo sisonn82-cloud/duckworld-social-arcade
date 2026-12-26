@@ -41,7 +41,17 @@ function ShopPage() {
       <section className="mt-6 rounded-3xl bg-ink-gradient p-6 text-ink-foreground">
         <h2 className="text-2xl font-extrabold">Comprar duckdol</h2>
         {!PAYMENTS_READY ? (
-          <p className="mt-1 text-ink-foreground/80">A compra com dinheiro ainda não está ativa.</p>
+          <div className="mt-2 space-y-1 text-ink-foreground/80">
+            <p>A compra com dinheiro ainda não está ativa.</p>
+            <p className="text-sm">
+              Quando a loja for liberada, compras de contas com menos de 16 anos
+              dependerão de autorização verificável de um responsável. A autorização
+              será confirmada com segurança, fora desta tela.
+            </p>
+            <p className="text-sm">
+              Nunca envie comprovantes, documentos ou dados bancários pelo chat.
+            </p>
+          </div>
         ) : null}
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {DUCKDOL_PACKS.map((pack) => (
