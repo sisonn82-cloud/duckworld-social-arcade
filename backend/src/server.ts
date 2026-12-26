@@ -2,21 +2,14 @@ import Fastify, { type FastifyRequest } from "fastify";
 import rateLimit from "@fastify/rate-limit";
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 import { Pool } from "pg";
+import { DUCKDOLS_PACKS, type DuckDolsPackCode } from "./duckdols.js";
 
 const port = Number(process.env.PORT ?? 8787);
 const databaseUrl = process.env.DATABASE_URL;
 const jwksUrl = process.env.AUTH_JWKS_URL;
 const issuer = process.env.AUTH_ISSUER;
 const audience = process.env.AUTH_AUDIENCE;
-const duckdolsSandboxEnabled = process.env.DUCKDOLS_SANDBOX === "true";
-
-const DUCKDOLS_PACKS = {
-  starter: 100n,
-  plus: 500n,
-  mega: 1200n,
-  ultra: 3000n,
-} as const;
-type DuckDolsPackCode = keyof typeof DUCKDOLS_PACKS;
+const duckdolsSandboxEnabled = process.env.NODE_ENV !== "production" && process.env.DUCKDOLS_SANDBOX === "true";
 
 if (!databaseUrl) throw new Error("DATABASE_URL is required");
 if (!jwksUrl || !issuer || !audience) {
