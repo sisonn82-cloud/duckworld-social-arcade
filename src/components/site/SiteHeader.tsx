@@ -34,7 +34,7 @@ export function SiteHeader() {
             Jogos
           </Link>
           <Link to="/studio" className={navLink}><Hammer className="mr-1 inline size-4" aria-hidden="true" />Studio</Link>
-          <Link to="/studio" className={navLink}>Studio</Link>
+        <Link to="/documentacao" className={navLink}>Documentação</Link>
         <Link to="/avatar" className={navLink}>
             Avatar
           </Link>
