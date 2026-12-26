@@ -9,7 +9,7 @@ export const Route = createFileRoute("/baixar")({
   head: () => ({
     meta: [
       { title: "Baixar o Duck Player — Duck" },
-      { name: "description", content: "Os jogos do Duck rodam no Duck Player, o programa para Windows." },
+      { name: "description", content: "Jogue diretamente no navegador ou use o Duck Player para Windows quando estiver disponível." },
       { property: "og:title", content: "Baixar o Duck Player — Duck" },
       { property: "og:description", content: "Os jogos do Duck rodam no Duck Player, o programa para Windows." },
       { property: "og:type", content: "website" },
