@@ -1,42 +1,37 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useState } from "react";
 
-import { PageError, PageNotFound } from "@/components/site/PageStates";
 import { findGame } from "@/game/sim/levels";
-import { GameScreen } from "@/game/ui/GameScreen";
-import { useMe } from "@/hooks/use-me";
-import { itemsQuery, toCatalog } from "@/lib/session";
 
 export const Route = createFileRoute("/_authenticated/jogar/$gameId")({
-  validateSearch: (s: Record<string, unknown>): { sala?: string } => {
-    const sala = s["sala"];
-    return typeof sala === "string" && /^[A-Za-z0-9]{3,8}$/.test(sala) ? { sala: sala.toUpperCase() } : {};
-  },
-  loader: async ({ context, params }) => {
+  loader: ({ params }) => {
     if (!findGame(params.gameId)) throw notFound();
-    await context.queryClient.ensureQueryData(itemsQuery);
   },
-  head: () => ({ meta: [{ title: "Jogando — Duck" }, { name: "robots", content: "noindex" }] }),
-  errorComponent: PageError,
-  notFoundComponent: PageNotFound,
+  head: () => ({ meta: [{ title: "Duck Player — Duck" }, { name: "robots", content: "noindex" }] }),
   component: PlayPage,
 });
 
 function PlayPage() {
   const { gameId } = Route.useParams();
-  const { sala } = Route.useSearch();
-  const me = useMe();
-  const { data: items } = useSuspenseQuery(itemsQuery);
-  const [catalog] = useState(() => toCatalog(items));
   const game = findGame(gameId);
-  if (!game) return <PageNotFound />;
+
+  if (!game) return <main className="mx-auto max-w-3xl px-4 py-16">Jogo não encontrado.</main>;
+
   return (
-    <GameScreen
-      game={game}
-      identity={{ id: me.userId, name: me.username, avatar: me.avatar, account: true, muted: me.mute !== null }}
-      catalog={catalog}
-      privateRoom={sala ?? null}
-    />
+    <main className="mx-auto max-w-3xl px-4 py-16 text-center">
+      <div className="rounded-3xl border-2 border-border bg-card p-8 shadow-card">
+        <p className="font-display font-bold text-primary-deep">Duck Player</p>
+        <h1 className="mt-2 text-3xl font-extrabold">{game.name}</h1>
+        <p className="mt-4 text-muted-foreground">
+          Os jogos Duck não são executados no navegador. O runtime local do Duck Client está em desenvolvimento.
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Quando o Client estiver pronto, esta página abrirá o jogo instalado no computador.
+        </p>
+        <a href="/baixar" className="mt-6 inline-flex rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground">
+          Ver Duck Player
+        </a>
+        <p className="mt-4 text-xs text-muted-foreground">Código do jogo: {gameId}</p>
+      </div>
+    </main>
   );
 }
