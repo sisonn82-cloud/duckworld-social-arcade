@@ -3,13 +3,14 @@ import rateLimit from "@fastify/rate-limit";
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 import { Pool } from "pg";
 import { DUCKDOLS_PACKS, type DuckDolsPackCode } from "./duckdols.js";
+import { isDuckDolsSandboxEnabled } from "./duckdols-env.js";
 
 const port = Number(process.env.PORT ?? 8787);
 const databaseUrl = process.env.DATABASE_URL;
 const jwksUrl = process.env.AUTH_JWKS_URL;
 const issuer = process.env.AUTH_ISSUER;
 const audience = process.env.AUTH_AUDIENCE;
-const duckdolsSandboxEnabled = process.env.NODE_ENV !== "production" && process.env.DUCKDOLS_SANDBOX === "true";
+const duckdolsSandboxEnabled = isDuckDolsSandboxEnabled(process.env);
 
 if (!databaseUrl) throw new Error("DATABASE_URL is required");
 if (!jwksUrl || !issuer || !audience) {
@@ -21,6 +22,16 @@ const jwks = createRemoteJWKSet(new URL(jwksUrl));
 const app = Fastify({ logger: true, bodyLimit: 64 * 1024, trustProxy: false });
 
 await app.register(rateLimit, { max: 90, timeWindow: "1 minute" });
+
+// All sandbox order operations are unavailable unless explicitly enabled outside production.
+app.addHook("preHandler", async (request, reply) => {
+  const path = request.url.split("?")[0];
+  const isDuckDolsSandboxRoute = path === "/v1/duckdols/orders" ||
+    /^\\/v1\\/duckdols\\/orders\\/[^/]+\\/sandbox-confirm$/.test(path);
+  if (isDuckDolsSandboxRoute && !duckdolsSandboxEnabled) {
+    return reply.code(404).send({ error: "DuckDols sandbox indisponível neste ambiente" });
+  }
+});
 
 type AuthRequest = FastifyRequest & { auth?: JWTPayload };
 
