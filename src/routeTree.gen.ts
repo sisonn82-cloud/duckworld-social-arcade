@@ -18,6 +18,7 @@ import { Route as AuthenticatedSiteRouteRouteImport } from './routes/_authentica
 import { Route as AuthenticatedBemVindoRouteImport } from './routes/_authenticated/bem-vindo'
 import { Route as AuthenticatedSuspensoRouteImport } from './routes/_authenticated/suspenso'
 import { Route as AuthenticatedSiteAvatarRouteImport } from './routes/_authenticated/_site/avatar'
+import { Route as AuthenticatedSiteStudioRouteImport } from './routes/_authenticated/_site/studio'
 import { Route as AuthenticatedSiteJogosRouteImport } from './routes/_authenticated/_site/jogos'
 import { Route as AuthenticatedSiteLojaRouteImport } from './routes/_authenticated/_site/loja'
 import { Route as AuthenticatedSiteModeracaoRouteImport } from './routes/_authenticated/_site/moderacao'
@@ -66,6 +67,11 @@ const AuthenticatedSiteAvatarRoute = AuthenticatedSiteAvatarRouteImport.update({
   path: '/avatar',
   getParentRoute: () => AuthenticatedSiteRouteRoute,
 } as any)
+const AuthenticatedSiteStudioRoute = AuthenticatedSiteStudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
+  getParentRoute: () => AuthenticatedSiteRouteRoute,
+} as any)
 const AuthenticatedSiteJogosRoute = AuthenticatedSiteJogosRouteImport.update({
   id: '/jogos',
   path: '/jogos',
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/bem-vindo': typeof AuthenticatedBemVindoRoute
   '/suspenso': typeof AuthenticatedSuspensoRoute
   '/avatar': typeof AuthenticatedSiteAvatarRoute
+  '/studio': typeof AuthenticatedSiteStudioRoute
   '/jogos': typeof AuthenticatedSiteJogosRoute
   '/loja': typeof AuthenticatedSiteLojaRoute
   '/moderacao': typeof AuthenticatedSiteModeracaoRoute
@@ -126,6 +133,7 @@ export interface FileRoutesById {
   '/_authenticated/bem-vindo': typeof AuthenticatedBemVindoRoute
   '/_authenticated/suspenso': typeof AuthenticatedSuspensoRoute
   '/_authenticated/_site/avatar': typeof AuthenticatedSiteAvatarRoute
+  '/_authenticated/_site/studio': typeof AuthenticatedSiteStudioRoute
   '/_authenticated/_site/jogos': typeof AuthenticatedSiteJogosRoute
   '/_authenticated/_site/loja': typeof AuthenticatedSiteLojaRoute
   '/_authenticated/_site/moderacao': typeof AuthenticatedSiteModeracaoRoute
@@ -141,6 +149,7 @@ export interface FileRouteTypes {
     | '/bem-vindo'
     | '/suspenso'
     | '/avatar'
+    | '/studio'
     | '/jogos'
     | '/loja'
     | '/moderacao'
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/_authenticated/bem-vindo'
     | '/_authenticated/suspenso'
     | '/_authenticated/_site/avatar'
+    | '/_authenticated/_site/studio'
     | '/_authenticated/_site/jogos'
     | '/_authenticated/_site/loja'
     | '/_authenticated/_site/moderacao'
@@ -241,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSuspensoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/_site/studio': {
+      id: '/_authenticated/_site/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof AuthenticatedSiteStudioRouteImport
+      parentRoute: typeof AuthenticatedSiteRouteRoute
+    }
     '/_authenticated/_site/avatar': {
       id: '/_authenticated/_site/avatar'
       path: '/avatar'
@@ -281,6 +298,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedSiteRouteRouteChildren {
   AuthenticatedSiteAvatarRoute: typeof AuthenticatedSiteAvatarRoute
+  AuthenticatedSiteStudioRoute: typeof AuthenticatedSiteStudioRoute
   AuthenticatedSiteJogosRoute: typeof AuthenticatedSiteJogosRoute
   AuthenticatedSiteLojaRoute: typeof AuthenticatedSiteLojaRoute
   AuthenticatedSiteModeracaoRoute: typeof AuthenticatedSiteModeracaoRoute
@@ -289,6 +307,7 @@ interface AuthenticatedSiteRouteRouteChildren {
 const AuthenticatedSiteRouteRouteChildren: AuthenticatedSiteRouteRouteChildren =
   {
     AuthenticatedSiteAvatarRoute: AuthenticatedSiteAvatarRoute,
+    AuthenticatedSiteStudioRoute: AuthenticatedSiteStudioRoute,
     AuthenticatedSiteJogosRoute: AuthenticatedSiteJogosRoute,
     AuthenticatedSiteLojaRoute: AuthenticatedSiteLojaRoute,
     AuthenticatedSiteModeracaoRoute: AuthenticatedSiteModeracaoRoute,
