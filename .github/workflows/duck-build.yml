@@ -33,6 +33,9 @@ jobs:
       - name: Install backend dependencies
         run: npm install
         working-directory: backend
+      - name: Run 100 DuckDols sandbox tests
+        run: npm test
+        working-directory: backend
       - name: Type-check backend
         run: npm run typecheck
         working-directory: backend
