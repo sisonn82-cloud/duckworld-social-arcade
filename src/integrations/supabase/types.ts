@@ -87,6 +87,46 @@ export type Database = {
           },
         ]
       }
+      friendships: {
+        Row: {
+          addressee_id: string
+          created_at: string
+          id: string
+          requester_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          addressee_id: string
+          created_at?: string
+          id?: string
+          requester_id: string
+          status?: string
+        }
+        Update: {
+          addressee_id?: string
+          created_at?: string
+          id?: string
+          requester_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendships_addressee_id_fkey"
+            columns: ["addressee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inventory: {
         Row: {
           acquired_at: string
@@ -157,7 +197,11 @@ export type Database = {
           avatar: NonNullable<Json>
           created_at: string
           id: string
+          nationality: string | null
+          number: number | null
           onboarded: boolean
+          playing_at: string | null
+          playing_game: string | null
           username: string
         }
         ComputedFields: never
@@ -165,14 +209,22 @@ export type Database = {
           avatar?: NonNullable<Json>
           created_at?: string
           id: string
+          nationality?: string | null
+          number?: number | null
           onboarded?: boolean
+          playing_at?: string | null
+          playing_game?: string | null
           username: string
         }
         Update: {
           avatar?: NonNullable<Json>
           created_at?: string
           id?: string
+          nationality?: string | null
+          number?: number | null
           onboarded?: boolean
+          playing_at?: string | null
+          playing_game?: string | null
           username?: string
         }
         Relationships: []
@@ -314,11 +366,23 @@ export type Database = {
     }
     Functions: {
       age_years: { Args: { _birth: string }; Returns: number }
+      answer_friend: {
+        Args: { _accept: boolean; _user_id: string }
+        Returns: undefined
+      }
       buy_item: { Args: { _item_id: string }; Returns: number }
       censor_text: { Args: { _text: string }; Returns: string }
       complete_onboarding: {
         Args: { _birth_date: string; _username: string }
         Returns: undefined
+      }
+      complete_signup: {
+        Args: { _birth_date: string; _nationality: string; _username: string }
+        Returns: undefined
+      }
+      friend_relation: {
+        Args: { _me: string; _other: string }
+        Returns: string
       }
       has_role: {
         Args: {
@@ -328,11 +392,39 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      my_friends: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar: Json
+          number: number
+          playing_game: string
+          relation: string
+          user_id: string
+          username: string
+        }[]
+      }
+      player_count: { Args: Record<PropertyKey, never>; Returns: number }
+      player_page: {
+        Args: { _number: number }
+        Returns: {
+          avatar: Json
+          created_at: string
+          number: number
+          playing_game: string
+          relation: string
+          user_id: string
+          username: string
+        }[]
+      }
+      remove_friend: { Args: { _user_id: string }; Returns: undefined }
+      request_friend: { Args: { _number: number }; Returns: string }
       save_avatar: { Args: { _avatar: Json }; Returns: Json }
       set_moderator: {
         Args: { _enabled: boolean; _user_id: string }
         Returns: undefined
       }
+      set_nationality: { Args: { _nationality: string }; Returns: undefined }
+      set_playing: { Args: { _game_id: string }; Returns: undefined }
       username_available: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {

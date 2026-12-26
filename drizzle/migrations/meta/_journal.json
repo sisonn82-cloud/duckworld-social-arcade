@@ -15,6 +15,13 @@
       "when": 1798239931197,
       "tag": "0001_profiles_owner_or_staff_read",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798297665106,
+      "tag": "0002_account_numbers_nationality_friends",
+      "breakpoints": true
     }
   ]
 }
