@@ -27,7 +27,7 @@ await app.register(rateLimit, { max: 90, timeWindow: "1 minute" });
 app.addHook("preHandler", async (request, reply) => {
   const path = request.url.split("?")[0];
   const isDuckDolsSandboxRoute = path === "/v1/duckdols/orders" ||
-    /^\\/v1\\/duckdols\\/orders\\/[^/]+\\/sandbox-confirm$/.test(path);
+    /^\/v1\/duckdols\/orders\/[^/]+\/sandbox-confirm$/.test(path);
   if (isDuckDolsSandboxRoute && !duckdolsSandboxEnabled) {
     return reply.code(404).send({ error: "DuckDols sandbox indisponível neste ambiente" });
   }
