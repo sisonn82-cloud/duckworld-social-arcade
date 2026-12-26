@@ -47,23 +47,18 @@ async function ensureUser(authSubject: string) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const found = await client.query<{ id: string; public_id: string; username: string }>(
-      "SELECT id, public_id, username FROM duck_users WHERE auth_subject = $1 FOR UPDATE",
-      [authSubject],
-    );
-    if (found.rowCount) {
-      await client.query("INSERT INTO duck_wallets(user_id) VALUES($1) ON CONFLICT(user_id) DO NOTHING", [found.rows[0]!.id]);
-      await client.query("COMMIT");
-      return found.rows[0]!;
-    }
-    const base = "duck";
+    // ON CONFLICT handles two first-login requests arriving at the same time.
     const created = await client.query<{ id: string; public_id: string; username: string }>(
-      "INSERT INTO duck_users(auth_subject, username) VALUES($1, $2) RETURNING id, public_id, username",
-      [authSubject, base + "_" + crypto.randomUUID().replaceAll("-", "").slice(0, 12)],
+      `INSERT INTO duck_users(auth_subject, username)
+       VALUES($1, $2)
+       ON CONFLICT(auth_subject) DO UPDATE SET auth_subject = EXCLUDED.auth_subject
+       RETURNING id, public_id, username`,
+      [authSubject, "duck_" + crypto.randomUUID().replaceAll("-", "").slice(0, 12)],
     );
-    await client.query("INSERT INTO duck_wallets(user_id) VALUES($1)", [created.rows[0]!.id]);
+    const user = created.rows[0]!;
+    await client.query("INSERT INTO duck_wallets(user_id) VALUES($1) ON CONFLICT(user_id) DO NOTHING", [user.id]);
     await client.query("COMMIT");
-    return created.rows[0]!;
+    return user;
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -86,7 +81,7 @@ app.get("/v1/me/wallet", { preHandler: authenticate }, async (request, reply) =>
     [user.id],
   );
   if (!result.rowCount) return reply.code(404).send({ error: "Carteira não encontrada" });
-  return { duckdols: Number(result.rows[0]!.balance) };
+  return { duckdols: result.rows[0]!.balance };
 });
 
 app.get("/v1/me/ledger", { preHandler: authenticate }, async (request) => {
@@ -149,19 +144,19 @@ app.post("/v1/gamepasses/:passId/purchase", { preHandler: authenticate }, async 
       return { ok: true, alreadyOwned: true };
     }
 
-    const price = Number(pass.rows[0]!.price_duckdols);
+    const price = BigInt(pass.rows[0]!.price_duckdols);
     const wallet = await client.query<{ balance: string }>("SELECT balance FROM duck_wallets WHERE user_id = $1 FOR UPDATE", [user.id]);
-    const balance = Number(wallet.rows[0]?.balance ?? 0);
-    if (!Number.isSafeInteger(price) || price < 0 || balance < price) {
+    const balance = BigInt(wallet.rows[0]?.balance ?? "0");
+    if (price < 0n || balance < price) {
       await client.query("ROLLBACK");
       return reply.code(409).send({ error: "Saldo insuficiente" });
     }
 
-    if (price > 0) {
-      await client.query("UPDATE duck_wallets SET balance = balance - $1, updated_at = now() WHERE user_id = $2", [price, user.id]);
+    if (price > 0n) {
+      await client.query("UPDATE duck_wallets SET balance = balance - $1, updated_at = now() WHERE user_id = $2", [price.toString(), user.id]);
       await client.query(
         "INSERT INTO duck_ledger(user_id, amount, reason, reference_id, idempotency_key) VALUES($1, $2, 'gamepass_purchase', $3, $4)",
-        [user.id, -price, passId, key],
+        [user.id, (-price).toString(), passId, key],
       );
     }
     await client.query(
@@ -169,7 +164,7 @@ app.post("/v1/gamepasses/:passId/purchase", { preHandler: authenticate }, async 
       [user.id, passId],
     );
     await client.query("COMMIT");
-    return { ok: true, purchased: true, duckdolsSpent: price };
+    return { ok: true, purchased: true, duckdolsSpent: price.toString() };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
