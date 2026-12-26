@@ -1,8 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { PageError, PageNotFound } from "@/components/site/PageStates";
-import { Button } from "@/components/ui/button";
 import { findGame } from "@/game/sim/levels";
 import { GameScreen } from "@/game/ui/GameScreen";
 import { useMe } from "@/hooks/use-me";
