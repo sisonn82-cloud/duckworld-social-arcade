@@ -21,6 +21,8 @@ import { Route as AuthenticatedSiteAvatarRouteImport } from './routes/_authentic
 import { Route as AuthenticatedSiteJogosRouteImport } from './routes/_authenticated/_site/jogos'
 import { Route as AuthenticatedSiteLojaRouteImport } from './routes/_authenticated/_site/loja'
 import { Route as AuthenticatedSiteModeracaoRouteImport } from './routes/_authenticated/_site/moderacao'
+import { Route as AuthenticatedSiteAdminRouteImport } from './routes/_authenticated/_site/admin'
+import { Route as AuthenticatedSiteRecebimentosRouteImport } from './routes/_authenticated/_site/recebimentos'
 import { Route as AuthenticatedJogarGameIdRouteImport } from './routes/_authenticated/jogar.$gameId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -82,6 +84,16 @@ const AuthenticatedSiteModeracaoRoute =
     path: '/moderacao',
     getParentRoute: () => AuthenticatedSiteRouteRoute,
   } as any)
+const AuthenticatedSiteAdminRoute = AuthenticatedSiteAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedSiteRouteRoute,
+} as any)
+const AuthenticatedSiteRecebimentosRoute = AuthenticatedSiteRecebimentosRouteImport.update({
+  id: '/recebimentos',
+  path: '/recebimentos',
+  getParentRoute: () => AuthenticatedSiteRouteRoute,
+} as any)
 const AuthenticatedJogarGameIdRoute =
   AuthenticatedJogarGameIdRouteImport.update({
     id: '/jogar/$gameId',
@@ -100,6 +112,8 @@ export interface FileRoutesByFullPath {
   '/jogos': typeof AuthenticatedSiteJogosRoute
   '/loja': typeof AuthenticatedSiteLojaRoute
   '/moderacao': typeof AuthenticatedSiteModeracaoRoute
+  '/admin': typeof AuthenticatedSiteAdminRoute
+  '/recebimentos': typeof AuthenticatedSiteRecebimentosRoute
   '/jogar/$gameId': typeof AuthenticatedJogarGameIdRoute
 }
 export interface FileRoutesByTo {
@@ -113,6 +127,8 @@ export interface FileRoutesByTo {
   '/jogos': typeof AuthenticatedSiteJogosRoute
   '/loja': typeof AuthenticatedSiteLojaRoute
   '/moderacao': typeof AuthenticatedSiteModeracaoRoute
+  '/admin': typeof AuthenticatedSiteAdminRoute
+  '/recebimentos': typeof AuthenticatedSiteRecebimentosRoute
   '/jogar/$gameId': typeof AuthenticatedJogarGameIdRoute
 }
 export interface FileRoutesById {
@@ -129,6 +145,8 @@ export interface FileRoutesById {
   '/_authenticated/_site/jogos': typeof AuthenticatedSiteJogosRoute
   '/_authenticated/_site/loja': typeof AuthenticatedSiteLojaRoute
   '/_authenticated/_site/moderacao': typeof AuthenticatedSiteModeracaoRoute
+  '/_authenticated/_site/admin': typeof AuthenticatedSiteAdminRoute
+  '/_authenticated/_site/recebimentos': typeof AuthenticatedSiteRecebimentosRoute
   '/_authenticated/jogar/$gameId': typeof AuthenticatedJogarGameIdRoute
 }
 export interface FileRouteTypes {
@@ -144,6 +162,8 @@ export interface FileRouteTypes {
     | '/jogos'
     | '/loja'
     | '/moderacao'
+    | '/admin'
+    | '/recebimentos'
     | '/jogar/$gameId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -172,6 +192,8 @@ export interface FileRouteTypes {
     | '/_authenticated/_site/jogos'
     | '/_authenticated/_site/loja'
     | '/_authenticated/_site/moderacao'
+    | '/_authenticated/_site/admin'
+    | '/_authenticated/_site/recebimentos'
     | '/_authenticated/jogar/$gameId'
   fileRoutesById: FileRoutesById
 }
@@ -269,6 +291,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSiteModeracaoRouteImport
       parentRoute: typeof AuthenticatedSiteRouteRoute
     }
+    '/_authenticated/_site/admin': {
+      id: '/_authenticated/_site/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedSiteAdminRouteImport
+      parentRoute: typeof AuthenticatedSiteRouteRoute
+    }
+    '/_authenticated/_site/recebimentos': {
+      id: '/_authenticated/_site/recebimentos'
+      path: '/recebimentos'
+      fullPath: '/recebimentos'
+      preLoaderRoute: typeof AuthenticatedSiteRecebimentosRouteImport
+      parentRoute: typeof AuthenticatedSiteRouteRoute
+    }
     '/_authenticated/jogar/$gameId': {
       id: '/_authenticated/jogar/$gameId'
       path: '/jogar/$gameId'
@@ -284,6 +320,8 @@ interface AuthenticatedSiteRouteRouteChildren {
   AuthenticatedSiteJogosRoute: typeof AuthenticatedSiteJogosRoute
   AuthenticatedSiteLojaRoute: typeof AuthenticatedSiteLojaRoute
   AuthenticatedSiteModeracaoRoute: typeof AuthenticatedSiteModeracaoRoute
+  AuthenticatedSiteAdminRoute: typeof AuthenticatedSiteAdminRoute
+  AuthenticatedSiteRecebimentosRoute: typeof AuthenticatedSiteRecebimentosRoute
 }
 
 const AuthenticatedSiteRouteRouteChildren: AuthenticatedSiteRouteRouteChildren =
@@ -292,6 +330,8 @@ const AuthenticatedSiteRouteRouteChildren: AuthenticatedSiteRouteRouteChildren =
     AuthenticatedSiteJogosRoute: AuthenticatedSiteJogosRoute,
     AuthenticatedSiteLojaRoute: AuthenticatedSiteLojaRoute,
     AuthenticatedSiteModeracaoRoute: AuthenticatedSiteModeracaoRoute,
+    AuthenticatedSiteAdminRoute: AuthenticatedSiteAdminRoute,
+    AuthenticatedSiteRecebimentosRoute: AuthenticatedSiteRecebimentosRoute,
   }
 
 const AuthenticatedSiteRouteRouteWithChildren =

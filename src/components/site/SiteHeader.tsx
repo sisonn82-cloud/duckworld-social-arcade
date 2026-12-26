@@ -48,6 +48,16 @@ export function SiteHeader() {
               Moderação
             </Link>
           ) : null}
+          {me?.isAdmin ? (
+            <Link to="/admin" className={navLink}>
+              Administração
+            </Link>
+          ) : null}
+          {me?.isAdmin ? (
+            <Link to="/recebimentos" className={navLink}>
+              Recebimentos
+            </Link>
+          ) : null}
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {me ? (
@@ -99,6 +109,16 @@ export function SiteHeader() {
         {me?.isStaff ? (
           <Link to="/moderacao" className={navLink}>
             Moderação
+          </Link>
+        ) : null}
+        {me?.isAdmin ? (
+          <Link to="/admin" className={navLink}>
+            Admin
+          </Link>
+        ) : null}
+        {me?.isAdmin ? (
+          <Link to="/recebimentos" className={navLink}>
+            Recebimentos
           </Link>
         ) : null}
       </nav>
