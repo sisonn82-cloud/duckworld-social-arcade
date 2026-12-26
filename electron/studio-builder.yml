@@ -1,0 +1,25 @@
+appId: io.duck.platform.studio
+productName: Duck Studio
+directories:
+  output: dist-studio
+files:
+  - studio.mjs
+  - offline.html
+  - icon.png
+  - icon.ico
+  - package.json
+extraMetadata:
+  name: duck-studio
+  productName: Duck Studio
+  main: studio.mjs
+win:
+  target:
+    - nsis
+    - zip
+  icon: icon.ico
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+artifactName: Duck-Studio-${version}-${arch}.${ext}
