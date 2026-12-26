@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { LogOut, Shield } from "lucide-react";
+import { LogOut, Shield, Fingerprint } from "lucide-react";
 
 import logo from "@/assets/duck-logo.png.asset.json";
 import { DuckdolAmount } from "@/components/site/Duckdol";
@@ -38,6 +38,10 @@ export function SiteHeader() {
           </Link>
           <Link to="/loja" className={navLink}>
             Loja
+          </Link>
+          <Link to="/identidade" className={navLink}>
+            <Fingerprint className="mr-1 inline size-4" aria-hidden="true" />
+            Meu ID
           </Link>
           <Link to="/baixar" className={navLink}>
             Baixar
@@ -98,6 +102,9 @@ export function SiteHeader() {
         </Link>
         <Link to="/loja" className={navLink}>
           Loja
+        </Link>
+        <Link to="/identidade" className={navLink}>
+          Meu ID
         </Link>
         <Link to="/baixar" className={navLink}>
           Baixar
