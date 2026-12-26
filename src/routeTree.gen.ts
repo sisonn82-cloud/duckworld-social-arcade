@@ -19,6 +19,7 @@ import { Route as AuthenticatedBemVindoRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedSuspensoRouteImport } from './routes/_authenticated/suspenso'
 import { Route as AuthenticatedSiteAvatarRouteImport } from './routes/_authenticated/_site/avatar'
 import { Route as AuthenticatedSiteStudioRouteImport } from './routes/_authenticated/_site/studio'
+import { Route as AuthenticatedSitePerfilUsernameRouteImport } from './routes/_authenticated/_site/perfil.$username'
 import { Route as AuthenticatedSiteJogosRouteImport } from './routes/_authenticated/_site/jogos'
 import { Route as AuthenticatedSiteLojaRouteImport } from './routes/_authenticated/_site/loja'
 import { Route as AuthenticatedSiteModeracaoRouteImport } from './routes/_authenticated/_site/moderacao'
@@ -72,6 +73,11 @@ const AuthenticatedSiteStudioRoute = AuthenticatedSiteStudioRouteImport.update({
   path: '/studio',
   getParentRoute: () => AuthenticatedSiteRouteRoute,
 } as any)
+const AuthenticatedSitePerfilUsernameRoute = AuthenticatedSitePerfilUsernameRouteImport.update({
+  id: '/perfil/$username',
+  path: '/perfil/$username',
+  getParentRoute: () => AuthenticatedSiteRouteRoute,
+} as any)
 const AuthenticatedSiteJogosRoute = AuthenticatedSiteJogosRouteImport.update({
   id: '/jogos',
   path: '/jogos',
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/suspenso': typeof AuthenticatedSuspensoRoute
   '/avatar': typeof AuthenticatedSiteAvatarRoute
   '/studio': typeof AuthenticatedSiteStudioRoute
+  '/perfil/$username': typeof AuthenticatedSitePerfilUsernameRoute
   '/jogos': typeof AuthenticatedSiteJogosRoute
   '/loja': typeof AuthenticatedSiteLojaRoute
   '/moderacao': typeof AuthenticatedSiteModeracaoRoute
@@ -134,6 +141,7 @@ export interface FileRoutesById {
   '/_authenticated/suspenso': typeof AuthenticatedSuspensoRoute
   '/_authenticated/_site/avatar': typeof AuthenticatedSiteAvatarRoute
   '/_authenticated/_site/studio': typeof AuthenticatedSiteStudioRoute
+  '/_authenticated/_site/perfil/$username': typeof AuthenticatedSitePerfilUsernameRoute
   '/_authenticated/_site/jogos': typeof AuthenticatedSiteJogosRoute
   '/_authenticated/_site/loja': typeof AuthenticatedSiteLojaRoute
   '/_authenticated/_site/moderacao': typeof AuthenticatedSiteModeracaoRoute
@@ -150,6 +158,7 @@ export interface FileRouteTypes {
     | '/suspenso'
     | '/avatar'
     | '/studio'
+    | '/perfil/$username'
     | '/jogos'
     | '/loja'
     | '/moderacao'
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/_authenticated/suspenso'
     | '/_authenticated/_site/avatar'
     | '/_authenticated/_site/studio'
+    | '/_authenticated/_site/perfil/$username'
     | '/_authenticated/_site/jogos'
     | '/_authenticated/_site/loja'
     | '/_authenticated/_site/moderacao'
@@ -258,6 +268,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSiteStudioRouteImport
       parentRoute: typeof AuthenticatedSiteRouteRoute
     }
+    '/_authenticated/_site/perfil/$username': {
+      id: '/_authenticated/_site/perfil/$username'
+      path: '/perfil/$username'
+      fullPath: '/perfil/$username'
+      preLoaderRoute: typeof AuthenticatedSitePerfilUsernameRouteImport
+      parentRoute: typeof AuthenticatedSiteRouteRoute
+    }
     '/_authenticated/_site/avatar': {
       id: '/_authenticated/_site/avatar'
       path: '/avatar'
@@ -299,6 +316,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedSiteRouteRouteChildren {
   AuthenticatedSiteAvatarRoute: typeof AuthenticatedSiteAvatarRoute
   AuthenticatedSiteStudioRoute: typeof AuthenticatedSiteStudioRoute
+  AuthenticatedSitePerfilUsernameRoute: typeof AuthenticatedSitePerfilUsernameRoute
   AuthenticatedSiteJogosRoute: typeof AuthenticatedSiteJogosRoute
   AuthenticatedSiteLojaRoute: typeof AuthenticatedSiteLojaRoute
   AuthenticatedSiteModeracaoRoute: typeof AuthenticatedSiteModeracaoRoute
@@ -308,6 +326,7 @@ const AuthenticatedSiteRouteRouteChildren: AuthenticatedSiteRouteRouteChildren =
   {
     AuthenticatedSiteAvatarRoute: AuthenticatedSiteAvatarRoute,
     AuthenticatedSiteStudioRoute: AuthenticatedSiteStudioRoute,
+    AuthenticatedSitePerfilUsernameRoute: AuthenticatedSitePerfilUsernameRoute,
     AuthenticatedSiteJogosRoute: AuthenticatedSiteJogosRoute,
     AuthenticatedSiteLojaRoute: AuthenticatedSiteLojaRoute,
     AuthenticatedSiteModeracaoRoute: AuthenticatedSiteModeracaoRoute,
