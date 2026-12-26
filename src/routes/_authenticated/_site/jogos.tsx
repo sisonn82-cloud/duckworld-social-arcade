@@ -23,13 +23,7 @@ function GamesPage() {
             <p className="mt-2 flex-1 text-muted-foreground">{game.description}</p>
             <p className="mt-3 text-sm text-muted-foreground">Até {MAX_PLAYERS} jogadores por sala</p>
             <Button asChild variant="brick" size="xl" className="mt-4">
-              {true ? (
-                <Link to="/jogar/$gameId" params={{ gameId: game.id }}>
-                  Jogar
-                </Link>
-              ) : (
-                <Link to="/jogar/$gameId" params={{ gameId: game.id }}>Jogar no navegador</Link>
-              )}
+              <Link to="/jogar/$gameId" params={{ gameId: game.id }}>Jogar no navegador</Link>
             </Button>
           </article>
         ))}
