@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import { Gamepad2, MessageCircle, ShieldCheck, Shirt } from "lucide-react";
 import { useState } from "react";
 
@@ -10,6 +11,10 @@ import { MIN_AGE } from "@/lib/age";
 import { SHOWCASE_AVATARS, SHOWCASE_CATALOG, DEFAULT_AVATAR } from "@/lib/avatar";
 
 export const Route = createFileRoute("/")({
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getUser();
+    if (data.user) throw redirect({ to: "/jogos" });
+  },
   head: () => ({
     meta: [
       { title: "Duck — jogos multiplayer com o seu avatar" },
