@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/hooks/use-me";
@@ -14,7 +14,9 @@ function GamesPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="text-4xl font-extrabold">Oi, {me.username}! O que vamos jogar?</h1>
-      <p className="mt-3 text-muted-foreground">Escolha um jogo e ele abre direto no navegador.</p>
+      <p className="mt-3 text-muted-foreground">
+        Os jogos Duck serão executados somente no Duck Player instalado no computador, nunca nesta página.
+      </p>
       <div className="mt-6 grid gap-4 md:grid-cols-3">
         {GAMES.map((game) => (
           <article key={game.id} className="flex flex-col rounded-3xl border-2 border-border bg-card p-6 shadow-card">
@@ -22,12 +24,15 @@ function GamesPage() {
             <h2 className="mt-1 text-2xl font-extrabold">{game.name}</h2>
             <p className="mt-2 flex-1 text-muted-foreground">{game.description}</p>
             <p className="mt-3 text-sm text-muted-foreground">Até {MAX_PLAYERS} jogadores por sala</p>
-            <Button asChild variant="brick" size="xl" className="mt-4">
-              <Link to="/jogar/$gameId" params={{ gameId: game.id }}>Jogar no navegador</Link>
+            <Button disabled variant="brick" size="xl" className="mt-4">
+              Runtime do Duck Client em desenvolvimento
             </Button>
           </article>
         ))}
       </div>
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        <a className="font-bold underline" href="/baixar">Ver downloads do Duck Player</a>
+      </p>
     </main>
   );
 }
