@@ -1,1 +1,43 @@
-{ "name": "duck-player", "productName": "Duck Player", "type": "module", "version": "1.0.0", "main": "main.mjs" }
+{
+  "name": "duck-player",
+  "productName": "Duck Player",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "build:player": "electron-builder --win nsis zip",
+    "build:studio": "electron-builder --config studio-builder.yml --win nsis zip"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "io.duck.platform.player",
+    "directories": {
+      "output": "dist-player"
+    },
+    "files": [
+      "main.mjs",
+      "offline.html",
+      "icon.png",
+      "icon.ico",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "artifactName": "Duck-Player-${version}-${arch}.${ext}"
+  }
+}
