@@ -48,9 +48,12 @@ function AdminPage() {
           página. A ativação depende de integração no servidor, autorização parental
           verificável e confirmação de pagamentos por webhook.
         </p>
-        <div className="mt-4">
+        <div className="mt-4 flex flex-wrap gap-2">
           <Button asChild variant="outline">
             <Link to="/loja">Ver loja de DuckDols</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/recebimentos">Configurações de recebimento</Link>
           </Button>
         </div>
       </section>
