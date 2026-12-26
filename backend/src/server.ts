@@ -185,9 +185,13 @@ app.get("/v1/payments/status", async () => ({
 }));
 
 app.setErrorHandler((error, _request, reply) => {
-  const status = typeof error.statusCode === "number" ? error.statusCode : 500;
-  if (status >= 500) app.log.error(error);
-  return reply.code(status).send({ error: status >= 500 ? "Erro interno" : error.message });
+  const normalized = error instanceof Error ? error : new Error(String(error));
+  const statusCode =
+    "statusCode" in normalized && typeof normalized.statusCode === "number"
+      ? normalized.statusCode
+      : 500;
+  if (statusCode >= 500) app.log.error(normalized);
+  return reply.code(statusCode).send({ error: statusCode >= 500 ? "Erro interno" : normalized.message });
 });
 
 app.addHook("onClose", async () => { await pool.end(); });
