@@ -8,6 +8,15 @@ const databaseUrl = process.env.DATABASE_URL;
 const jwksUrl = process.env.AUTH_JWKS_URL;
 const issuer = process.env.AUTH_ISSUER;
 const audience = process.env.AUTH_AUDIENCE;
+const duckdolsSandboxEnabled = process.env.DUCKDOLS_SANDBOX === "true";
+
+const DUCKDOLS_PACKS = {
+  starter: 100n,
+  plus: 500n,
+  mega: 1200n,
+  ultra: 3000n,
+} as const;
+type DuckDolsPackCode = keyof typeof DUCKDOLS_PACKS;
 
 if (!databaseUrl) throw new Error("DATABASE_URL is required");
 if (!jwksUrl || !issuer || !audience) {
@@ -165,6 +174,102 @@ app.post("/v1/gamepasses/:passId/purchase", { preHandler: authenticate }, async 
     );
     await client.query("COMMIT");
     return { ok: true, purchased: true, duckdolsSpent: price.toString() };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+});
+
+
+app.post("/v1/duckdols/orders", { preHandler: authenticate }, async (request, reply) => {
+  const body = request.body as { packCode?: unknown } | null;
+  const packCode = body?.packCode;
+  const key = request.headers["idempotency-key"];
+  if (typeof packCode !== "string" || !Object.hasOwn(DUCKDOLS_PACKS, packCode) ||
+      typeof key !== "string" || !/^[a-zA-Z0-9_-]{16,80}$/.test(key)) {
+    return reply.code(400).send({ error: "Pacote ou chave de idempotência inválidos" });
+  }
+
+  const user = await ensureUser(subject(request));
+  const amount = DUCKDOLS_PACKS[packCode as DuckDolsPackCode];
+  const result = await pool.query(
+    `INSERT INTO duckdols_orders(user_id, pack_code, duckdols_amount, idempotency_key)
+     VALUES($1, $2, $3, $4)
+     ON CONFLICT(user_id, idempotency_key) DO NOTHING
+     RETURNING id, pack_code, duckdols_amount, status, created_at`,
+    [user.id, packCode, amount.toString(), key],
+  );
+  if (result.rowCount) return reply.code(201).send({ order: result.rows[0], sandbox: true });
+
+  const previous = await pool.query(
+    "SELECT id, pack_code, duckdols_amount, status, created_at FROM duckdols_orders WHERE user_id = $1 AND idempotency_key = $2",
+    [user.id, key],
+  );
+  return { order: previous.rows[0], repeated: true, sandbox: true };
+});
+
+app.get("/v1/duckdols/orders", { preHandler: authenticate }, async (request) => {
+  const user = await ensureUser(subject(request));
+  const result = await pool.query(
+    "SELECT id, pack_code, duckdols_amount, status, created_at, credited_at FROM duckdols_orders WHERE user_id = $1 ORDER BY created_at DESC LIMIT 30",
+    [user.id],
+  );
+  return { orders: result.rows, sandbox: true };
+});
+
+// This endpoint is a development simulator only. It never contacts a payment provider.
+app.post("/v1/duckdols/orders/:orderId/sandbox-confirm", { preHandler: authenticate }, async (request, reply) => {
+  if (!duckdolsSandboxEnabled) {
+    return reply.code(404).send({ error: "Simulador sandbox desativado" });
+  }
+  const { orderId } = request.params as { orderId: string };
+  if (!/^[0-9a-f-]{36}$/i.test(orderId)) {
+    return reply.code(400).send({ error: "ID de pedido inválido" });
+  }
+  const user = await ensureUser(subject(request));
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const orderResult = await client.query<{
+      id: string; duckdols_amount: string; status: string; pack_code: string;
+    }>(
+      "SELECT id, duckdols_amount, status, pack_code FROM duckdols_orders WHERE id = $1 AND user_id = $2 FOR UPDATE",
+      [orderId, user.id],
+    );
+    if (!orderResult.rowCount) {
+      await client.query("ROLLBACK");
+      return reply.code(404).send({ error: "Pedido não encontrado" });
+    }
+    const order = orderResult.rows[0]!;
+    if (order.status === "credited") {
+      await client.query("COMMIT");
+      return { ok: true, repeated: true, credited: order.duckdols_amount, sandbox: true };
+    }
+    if (order.status !== "pending") {
+      await client.query("ROLLBACK");
+      return reply.code(409).send({ error: "Pedido não está pendente" });
+    }
+
+    await client.query(
+      "UPDATE duck_wallets SET balance = balance + $1, updated_at = now() WHERE user_id = $2",
+      [order.duckdols_amount, user.id],
+    );
+    await client.query(
+      "INSERT INTO duck_ledger(user_id, amount, reason, reference_id, idempotency_key) VALUES($1, $2, 'sandbox_pack_credit', $3, $4)",
+      [user.id, order.duckdols_amount, order.id, "duckdols_order:" + order.id],
+    );
+    await client.query(
+      "UPDATE duckdols_orders SET status = 'credited', credited_at = now() WHERE id = $1",
+      [order.id],
+    );
+    const wallet = await client.query<{ balance: string }>(
+      "SELECT balance FROM duck_wallets WHERE user_id = $1",
+      [user.id],
+    );
+    await client.query("COMMIT");
+    return { ok: true, credited: order.duckdols_amount, duckdols: wallet.rows[0]!.balance, sandbox: true };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
