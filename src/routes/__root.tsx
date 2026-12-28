@@ -84,16 +84,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Duck — jogos multiplayer com o seu avatar" },
+      { title: "Duck — serviços encerrados" },
       {
         name: "description",
-        content: "Crie sua conta no Duck, monte seu avatar e jogue com os amigos em vários jogos multiplayer.",
+        content: "Os serviços do Duck foram encerrados.",
       },
       { name: "author", content: "Duck" },
-      { property: "og:title", content: "Duck — jogos multiplayer com o seu avatar" },
+      { property: "og:title", content: "Duck — serviços encerrados" },
       {
         property: "og:description",
-        content: "Crie sua conta no Duck, monte seu avatar e jogue com os amigos em vários jogos multiplayer.",
+        content: "Os serviços do Duck foram encerrados.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -133,23 +133,28 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
-  const router = useRouter();
-
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      router.invalidate();
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
-    });
-    return () => data.subscription.unsubscribe();
-  }, [router, queryClient]);
-
   return (
-    <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
-      <Toaster position="top-center" richColors />
-    </QueryClientProvider>
+    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 py-16 text-white">
+      <section className="w-full max-w-xl text-center">
+        <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-2xl bg-white/10 text-3xl font-black">
+          D
+        </div>
+        <p className="text-sm font-bold uppercase tracking-[0.25em] text-slate-400">
+          Comunicado oficial
+        </p>
+        <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
+          Duck encerrou suas atividades
+        </h1>
+        <p className="mt-6 text-lg leading-8 text-slate-300">
+          O site, os jogos, as contas, a loja e os demais serviços do Duck estão encerrados.
+          Não é possível criar contas, entrar, jogar ou realizar compras.
+        </p>
+        <div className="mt-8 rounded-xl border border-white/15 bg-white/5 p-4 text-sm leading-6 text-slate-400">
+          Os serviços online estão desativados. Não faça pagamentos nem compartilhe dados
+          pessoais em páginas que afirmem representar o Duck.
+        </div>
+        <p className="mt-8 text-xs text-slate-500">Duck — aviso de encerramento de serviços</p>
+      </section>
+    </main>
   );
 }
