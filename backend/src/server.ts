@@ -1,3 +1,9 @@
+// Emergency service shutdown: backend stays offline unless explicitly reopened.
+if (process.env.DUCK_SERVICE_STATUS !== "online") {
+  console.info("Duck services are closed. Backend did not start.");
+  process.exit(0);
+}
+
 import Fastify, { type FastifyRequest } from "fastify";
 import rateLimit from "@fastify/rate-limit";
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
